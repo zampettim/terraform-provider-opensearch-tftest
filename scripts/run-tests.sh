@@ -129,6 +129,14 @@ EOF
   echo "OpenSearch is ready!"
   echo ""
 
+  # Export credentials for helper scripts
+  export OPENSEARCH_USERNAME="admin"
+
+  # Pre-populate integration test data (indices + documents)
+  echo "Pre-populating integration test data..."
+  bash scripts/setup-integration-data.sh
+  echo ""
+
   # Initialize Terraform (re-init picks up new modules safely)
   echo "Initializing Terraform..."
   terraform init -upgrade

@@ -255,78 +255,81 @@ GitHub Actions workflow:
 
 ### Total: 21 resources covered
 
-## Integration Test Scenarios (Planned)
+## Integration Test Scenarios (Implemented)
 
-> These scenarios are documented but **not yet implemented**. See `TEST_COVERAGE.md` for current status.
+> All 4 scenarios are implemented and run automatically as part of `scripts/run-tests.sh`.
 
 ### Running Integration Tests
-```bash
-# Run all integration tests (when available)
-terraform test -filter=tests/integration/
 
-# Run specific scenario
-terraform test -filter=tests/integration/log_ingestion_pipeline.tftest.hcl
+Integration test files live in `tests/` alongside unit tests and are automaticallydiscovered by Terraform test:
+
+```bash
+# Run all tests (unit + integration) — default behavior
+./scripts/run-tests.sh
+
+# Run a specific integration test file
+terraform test -filter=tests/log_ingestion_pipeline.tftest.hcl
 ```
 
+### Pre-Populating Test Data
+
+Some integration tests require indexed documents before provider resources can be created (e.g., anomaly detection detectors). The `scripts/run-tests.sh` script automatically runs `scripts/setup-integration-data.sh` after OpenSearch is healthy but before Terraform tests execute. This script creates indices and ingests documents via the OpenSearch REST API using `curl`.
+
 ### Scenario 1: Log Ingestion Pipeline
-**File:** `tests/integration/log_ingestion_pipeline.tftest.hcl` *(planned)*
+**File:** `tests/log_ingestion_pipeline.tftest.hcl` *(implemented)*
 
 Tests complete log ingestion workflow with ISM:
 1. Component template (common log mappings)
 2. Index template (composable with component)
-3. ISM policy (Hot→Warm→Delete lifecycle)
-4. ISM policy mapping (apply to logs-*)
-5. Bootstrap index (application-logs-000001)
-6. Ingest pipeline (log enrichment)
-7. Security role (log_reader)
+3. ISM policy (Hot→Warm→Delete lifecycle with `ism_template`)
+4. Ingest pipeline (log enrichment)
+5. Bootstrap index with alias (`integration-log-application-000001`)
+6. Security role (`integration-log-reader`)
 
-**Resources tested:** 7 resources in dependency order
+**Resources tested:** 6 resources in dependency order
 
 ### Scenario 2: Security Monitoring & Alerting
-**File:** `tests/integration/security_monitoring.tftest.hcl` *(planned)*
+**File:** `tests/security_monitoring.tftest.hcl` *(implemented)*
 
 Tests security audit log monitoring with anomaly detection:
-1. Security audit index
-2. Anomaly detection (unusual access patterns)
-3. Notification channel (Slack)
-4. Monitor (failed login threshold)
-5. Security analyst role
-6. Analyst user account
-7. Roles mapping
+1. Anomaly detection detector (on pre-populated `security-audit-logs` index)
+2. Notification channel (Slack)
+3. Monitor (failed login threshold)
+4. Security analyst role
+5. Analyst user account
+6. Roles mapping
 
-**Resources tested:** 7 resources with alerting integration
+**Resources tested:** 6 resources with alerting integration
 
 ### Scenario 3: Multi-Tenant Dashboard Environment
-**File:** `tests/integration/multi_tenant_dashboards.tftest.hcl` *(planned)*
+**File:** `tests/multi_tenant_dashboards.tftest.hcl` *(implemented)*
 
 Tests SaaS-style multi-tenancy with data isolation:
 1. Dashboard tenants (Customer A & B)
-2. Index template (data streams support)
+2. Index template (data streams support with metrics mappings)
 3. Data streams (per-customer metrics)
-4. Dashboard objects (visualizations, index patterns)
+4. Dashboard objects (index pattern saved object)
 5. Tenant-specific roles
-6. Users with backend roles
-7. Roles mappings
-8. Ingest pipeline (tenant routing)
+6. Users with attributes
+7. Ingest pipeline (tenant routing)
 
-**Resources tested:** 12+ resources across 2 tenants
+**Resources tested:** 11 resources across 2 tenants
 
 ### Scenario 4: Production Cluster Setup
-**File:** `tests/integration/production_cluster_setup.tftest.hcl` *(planned)*
+**File:** `tests/production_cluster_setup.tftest.hcl` *(implemented)*
 
 Tests production-ready configuration:
 1. Cluster settings (watermarks, shard limits)
-2. Stored scripts (custom scoring, data transform)
-3. Snapshot repository (fs type)
-4. SM policy (automated backups)
-5. Audit config (compliance logging)
-6. Component template (compliance metadata)
-7. Index template (compliant indices)
-8. Ingest pipeline (compliance enrichment)
-9. ISM policy (7-year retention)
-10. Admin roles (production-admin, backup-operator)
+2. Snapshot repository (fs type)
+3. SM policy (automated snapshots with creation + deletion schedule)
+4. Audit config (compliance logging)
+5. Component template (compliance metadata)
+6. Index template (composable with component)
+7. Ingest pipeline (compliance enrichment)
+8. ISM policy (long-term retention with rollover)
+9. Admin roles (`integration-production-admin`, `integration-backup-operator`)
 
-**Resources tested:** 13 resources for enterprise setup
+**Resources tested:** 10 resources for enterprise setup
 
 ## References
 
