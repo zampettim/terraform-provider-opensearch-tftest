@@ -1,0 +1,23 @@
+provider "opensearch" {
+  url      = var.opensearch_url
+  username = var.opensearch_username
+  password = var.opensearch_password
+  insecure = true
+}
+
+run "create_script" {
+  module {
+    source = "./modules/opensearch_script"
+  }
+
+  variables {
+    script_id     = "test-script"
+    script_source = "ctx._source.counter += params.increment"
+    lang          = "painless"
+  }
+
+  assert {
+    condition     = opensearch_script.this.script_id == "test-script"
+    error_message = "Script ID should be test-script"
+  }
+}

@@ -1,0 +1,44 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2
+    container_name: ${CONTAINER_NAME:-opensearch-test}
+    environment:
+      - cluster.name=${CLUSTER_NAME:-opensearch-test-cluster}
+      - node.name=${NODE_NAME:-opensearch-test}
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - path.repo=/tmp
+      - network.publish_host=127.0.0.1
+      - logger.org.opensearch=warn
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_PASSWORD:-myStrongPassword123@456}
+      - OPENSEARCH_INSTALL_DEMO_CONFIG=true
+      #- "plugins.security.ssl.http.enabled=false"
+      - ${OSS_ENV_VAR:-FOO=bar}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    ports:
+      - "${OPENSEARCH_PORT:-9200}:9200"
+      - "${OPENSEARCH_TRANSPORT_PORT:-9300}:9300"
+    networks:
+      - opensearch-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -k https://localhost:9200/_cluster/health -u admin:${OPENSEARCH_PASSWORD:-myStrongPassword123@456} || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  opensearch-net:
+    driver: bridge
+
+volumes:
+  opensearch-data:

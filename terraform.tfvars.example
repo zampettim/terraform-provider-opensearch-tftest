@@ -1,0 +1,7 @@
+# Example tfvars for local manual testing.
+# Copy to tests/terraform.auto.tfvars and adjust the URL/port as needed.
+# For automated runs, scripts/run-tests.sh generates tests/terraform.auto.tfvars automatically.
+
+opensearch_url      = "https://localhost:9200"
+opensearch_username = "admin"
+opensearch_password = "myStrongPassword123@456"
