@@ -51,6 +51,39 @@ run "update_role" {
   }
 }
 
+run "create_full_role" {
+  module {
+    source = "./modules/opensearch_role"
+  }
+
+  variables {
+    role_name = "test-full-role"
+    description = "Full role with DLS, FLS and tenant permissions"
+    cluster_permissions = ["cluster:monitor/health", "cluster:monitor/state"]
+    index_permissions = [
+      {
+        index_patterns = ["logs-*"]
+        allowed_actions = ["read", "indices:admin/mapping/put"]
+        field_level_security = ["@timestamp", "message", "level"]
+        document_level_security = jsonencode({
+          term = { level = "error" }
+        })
+      }
+    ]
+    tenant_permissions = [
+      {
+        tenant_patterns = ["test-tenant"]
+        allowed_actions = ["kibana_all_read"]
+      }
+    ]
+  }
+
+  assert {
+    condition     = opensearch_role.this.role_name == "test-full-role"
+    error_message = "Role name should be test-full-role"
+  }
+}
+
 run "create_invalid_role_empty_name" {
   command = plan
   module {

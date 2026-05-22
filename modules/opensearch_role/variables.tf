@@ -23,8 +23,21 @@ variable "cluster_permissions" {
 variable "index_permissions" {
   description = "Index permissions"
   type = list(object({
-    index_patterns  = list(string)
+    index_patterns           = list(string)
+    allowed_actions          = list(string)
+    document_level_security  = optional(string, "")
+    field_level_security     = optional(list(string), [])
+    masked_fields            = optional(list(string), [])
+  }))
+  default = []
+}
+
+variable "tenant_permissions" {
+  description = "Tenant (dashboard) permissions"
+  type = list(object({
+    tenant_patterns = list(string)
     allowed_actions = list(string)
   }))
   default = []
 }
+

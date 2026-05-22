@@ -32,6 +32,57 @@ run "create_monitor" {
   }
 }
 
+run "create_monitor_with_trigger" {
+  module {
+    source = "./modules/opensearch_monitor"
+  }
+
+  variables {
+    body = jsonencode({
+      type    = "monitor"
+      name    = "Full Test Monitor"
+      enabled = true
+      schedule = {
+        period = {
+          interval = 10
+          unit     = "MINUTES"
+        }
+      }
+      inputs = [
+        {
+          search = {
+            indices = ["*"]
+            query   = {
+              query = {
+                match_all = {}
+              }
+              size  = 0
+            }
+          }
+        }
+      ]
+      triggers = [
+        {
+          name     = "test-trigger"
+          severity = "1"
+          condition = {
+            script = {
+              source = "ctx.results[0].hits.total.value > 0"
+              lang   = "painless"
+            }
+          }
+          actions = []
+        }
+      ]
+    })
+  }
+
+  assert {
+    condition     = opensearch_monitor.this.id != ""
+    error_message = "Full monitor ID should not be empty"
+  }
+}
+
 run "update_monitor" {
   module {
     source = "./modules/opensearch_monitor"
