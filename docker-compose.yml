@@ -1,6 +1,6 @@
 services:
   opensearch:
-    image: opensearchproject/opensearch:2
+    image: ${OPENSEARCH_IMAGE:-opensearchproject/opensearch:2}
     container_name: ${CONTAINER_NAME:-opensearch-test}
     environment:
       - cluster.name=${CLUSTER_NAME:-opensearch-test-cluster}

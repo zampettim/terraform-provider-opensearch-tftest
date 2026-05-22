@@ -51,6 +51,43 @@ docker-compose up -d
 ./scripts/run-tests.sh
 ```
 
+### Multi-Version Testing
+
+The test suite supports running against multiple OpenSearch versions sequentially. By default, tests run against both OpenSearch 2.x and 3.x.
+
+```bash
+# Run all tests against both OpenSearch 2.x and 3.x (default)
+./scripts/run-tests.sh
+
+# Run tests against a specific version only
+./scripts/run-tests.sh --version 2
+./scripts/run-tests.sh --version 3
+
+# Combine with other terraform test flags
+./scripts/run-tests.sh --version 3 -verbose
+./scripts/run-tests.sh --version 2 -filter=tests/opensearch_index.tftest.hcl
+```
+
+The script orchestrates separate ephemeral containers per version on auto-allocated ports and prints a summary of pass/fail status for each version at the end.
+
+**How it works:**
+- `docker-compose.yml` uses the `OPENSEARCH_IMAGE` environment variable to select the container image
+- `run-tests.sh` sets `OPENSEARCH_IMAGE=opensearchproject/opensearch:<version>` per iteration
+- Container names include the version tag to prevent collisions when switching versions
+- `tests/terraform.auto.tfvars` is regenerated for each version run
+- Containers are explicitly torn down between versions to ensure a clean state
+
+### Manual Multi-Version Testing
+
+If you prefer to run `terraform test` directly without the orchestration script, set `OPENSEARCH_IMAGE` before bringing up the container:
+
+```bash
+export OPENSEARCH_IMAGE=opensearchproject/opensearch:3
+docker-compose up -d
+# ... wait for healthy status ...
+terraform test
+```
+
 ## Project Structure
 
 ```
@@ -70,7 +107,7 @@ docker-compose up -d
 
 ## Docker Compose
 
-- **Image**: `opensearchproject/opensearch:2`
+- **Image**: `${OPENSEARCH_IMAGE:-opensearchproject/opensearch:2}` (controlled via `OPENSEARCH_IMAGE` environment variable)
 - **Security**: Enabled via demo certificates (security plugin active)
 - **Ports**: 9200 (REST API HTTPS), 9300 (transport)
 - **Credentials**: `admin` / `myStrongPassword123@456` (for testing only)
