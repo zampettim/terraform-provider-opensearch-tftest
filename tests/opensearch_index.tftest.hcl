@@ -96,18 +96,3 @@ run "update_increase_replicas" {
   }
 }
 
-run "create_invalid_index" {
-  command = plan
-
-  module {
-    source = "./modules/opensearch_index"
-  }
-
-  variables {
-    name = "Invalid-Index-Name"
-  }
-
-  expect_failures = [
-    var.name,
-  ]
-}

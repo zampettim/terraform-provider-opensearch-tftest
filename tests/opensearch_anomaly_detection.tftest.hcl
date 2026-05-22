@@ -31,3 +31,51 @@ run "validate_detector_config" {
     })
   }
 }
+
+run "validate_detector_full_config" {
+  command = plan
+
+  module {
+    source = "./modules/opensearch_anomaly_detection"
+  }
+
+  variables {
+    name = "test-detector-full"
+    body = jsonencode({
+      name        = "Full Test Detector"
+      description = "Full anomaly detector"
+      time_field  = "@timestamp"
+      indices     = ["logs-test"]
+      detection_interval = {
+        period = {
+          interval = 5
+          unit     = "Minutes"
+        }
+      }
+      window_delay = {
+        period = {
+          interval = 1
+          unit     = "Minutes"
+        }
+      }
+      feature_attributes = [
+        {
+          feature_name = "value_count"
+          feature_enabled = true
+          importance = 1
+          aggregation_query = {
+            value_count = {
+              value = {
+                field = "value"
+              }
+            }
+          }
+        }
+      ]
+      category_field = ["category"]
+      ui_metadata = {
+        index = "logs-test"
+      }
+    })
+  }
+}

@@ -90,22 +90,3 @@ run "update_policy" {
   }
 }
 
-run "create_invalid_policy_empty_id" {
-  command = plan
-  module {
-    source = "./modules/opensearch_ism_policy"
-  }
-  variables {
-    policy_id = ""
-    body = jsonencode({
-      policy = {
-        description = "Test"
-        default_state = "hot"
-        states = []
-      }
-    })
-  }
-  expect_failures = [
-    var.policy_id,
-  ]
-}

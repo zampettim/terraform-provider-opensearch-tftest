@@ -61,3 +61,4 @@ run "update_mapping" {
     error_message = "Role name should remain test-role"
   }
 }
+

@@ -70,3 +70,4 @@ run "update_component_template" {
     error_message = "Component template name should match the previous run"
   }
 }
+

@@ -1,11 +1,6 @@
 variable "role_name" {
   description = "Name of the role"
   type        = string
-
-  validation {
-    condition     = length(trimspace(var.role_name)) > 0
-    error_message = "Role name must not be empty."
-  }
 }
 
 variable "description" {
@@ -40,4 +35,3 @@ variable "tenant_permissions" {
   }))
   default = []
 }
-

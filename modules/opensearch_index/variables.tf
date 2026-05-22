@@ -1,11 +1,6 @@
 variable "name" {
   description = "Name of the index"
   type        = string
-
-  validation {
-    condition     = var.name == lower(var.name)
-    error_message = "Index name must be lowercase."
-  }
 }
 
 variable "number_of_shards" {

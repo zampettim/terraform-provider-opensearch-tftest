@@ -36,3 +36,4 @@ run "update_tenant" {
     error_message = "Tenant name should remain test-tenant"
   }
 }
+

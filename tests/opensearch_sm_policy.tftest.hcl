@@ -109,3 +109,4 @@ run "update_sm_policy" {
     error_message = "SM policy name should remain test-sm-policy"
   }
 }
+

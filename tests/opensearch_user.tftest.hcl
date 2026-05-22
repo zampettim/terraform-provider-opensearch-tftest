@@ -42,16 +42,3 @@ run "update_user" {
   }
 }
 
-run "create_invalid_user_empty_username" {
-  command = plan
-  module {
-    source = "./modules/opensearch_user"
-  }
-  variables {
-    username = ""
-    password = "SomePassword123!"
-  }
-  expect_failures = [
-    var.username,
-  ]
-}

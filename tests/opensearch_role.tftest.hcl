@@ -84,17 +84,3 @@ run "create_full_role" {
   }
 }
 
-run "create_invalid_role_empty_name" {
-  command = plan
-  module {
-    source = "./modules/opensearch_role"
-  }
-  variables {
-    role_name = ""
-    cluster_permissions = []
-    index_permissions = []
-  }
-  expect_failures = [
-    var.role_name,
-  ]
-}

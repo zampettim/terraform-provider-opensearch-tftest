@@ -51,3 +51,4 @@ run "update_template" {
     error_message = "Index template name should match the previous run"
   }
 }
+

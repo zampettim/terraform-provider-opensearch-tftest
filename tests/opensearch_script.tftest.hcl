@@ -38,3 +38,27 @@ run "update_script" {
     error_message = "Script ID should match the previous run"
   }
 }
+
+run "create_full_script" {
+  module {
+    source = "./modules/opensearch_script"
+  }
+
+  variables {
+    script_id     = "test-script-full"
+    script_source = "Math.log(ctx.score)"
+    lang          = "painless"
+  }
+
+  assert {
+    condition     = opensearch_script.this.script_id == "test-script-full"
+    error_message = "Script ID should be test-script-full"
+  }
+
+  assert {
+    condition     = opensearch_script.this.lang == "painless"
+    error_message = "Script language should be painless"
+  }
+}
+
+

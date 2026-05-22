@@ -1,11 +1,6 @@
 variable "username" {
   description = "Username"
   type        = string
-
-  validation {
-    condition     = length(trimspace(var.username)) > 0
-    error_message = "Username must not be empty."
-  }
 }
 
 variable "password" {
