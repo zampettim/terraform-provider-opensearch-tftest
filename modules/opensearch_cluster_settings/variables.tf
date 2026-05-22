@@ -8,6 +8,11 @@ variable "cluster_routing_allocation_disk_watermark_low" {
   description = "Low watermark for disk usage"
   type        = string
   default     = null
+
+  validation {
+    condition     = var.cluster_routing_allocation_disk_watermark_low == null || can(regex("^([0-9]+\\.?[0-9]*%|[0-9]+(b?kb|mb|gb|tb|pb))$", var.cluster_routing_allocation_disk_watermark_low))
+    error_message = "Disk watermark low must be a percentage (e.g. '85%') or byte value."
+  }
 }
 
 variable "cluster_routing_allocation_disk_watermark_high" {

@@ -48,3 +48,18 @@ run "update_repository" {
     error_message = "Repository name should match the previous run"
   }
 }
+
+run "create_invalid_repo_empty_name" {
+  command = plan
+  module {
+    source = "./modules/opensearch_snapshot_repository"
+  }
+  variables {
+    name = ""
+    type = "fs"
+    settings = {}
+  }
+  expect_failures = [
+    var.name,
+  ]
+}

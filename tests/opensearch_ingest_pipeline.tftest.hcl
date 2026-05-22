@@ -30,3 +30,35 @@ run "create_pipeline" {
     error_message = "Ingest pipeline name should be test-pipeline"
   }
 }
+
+run "update_pipeline" {
+  module {
+    source = "./modules/opensearch_ingest_pipeline"
+  }
+
+  variables {
+    name = run.create_pipeline.name
+    body = jsonencode({
+      description = "Updated ingest pipeline"
+      processors = [
+        {
+          set = {
+            field = "foo"
+            value = "bar"
+          }
+        },
+        {
+          set = {
+            field = "baz"
+            value = "qux"
+          }
+        }
+      ]
+    })
+  }
+
+  assert {
+    condition     = opensearch_ingest_pipeline.this.name == run.create_pipeline.name
+    error_message = "Ingest pipeline name should match the previous run"
+  }
+}

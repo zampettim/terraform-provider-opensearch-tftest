@@ -46,3 +46,16 @@ run "update_cluster_settings" {
     error_message = "High watermark should be 90%"
   }
 }
+
+run "create_invalid_watermark" {
+  command = plan
+  module {
+    source = "./modules/opensearch_cluster_settings"
+  }
+  variables {
+    cluster_routing_allocation_disk_watermark_low = "invalid_value"
+  }
+  expect_failures = [
+    var.cluster_routing_allocation_disk_watermark_low,
+  ]
+}

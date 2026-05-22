@@ -38,3 +38,16 @@ run "create_data_stream" {
     error_message = "Data stream name should be test-data-stream"
   }
 }
+
+run "create_invalid_data_stream_capitals" {
+  command = plan
+  module {
+    source = "./modules/opensearch_data_stream"
+  }
+  variables {
+    name = "Invalid-Data-Stream"
+  }
+  expect_failures = [
+    var.name,
+  ]
+}

@@ -21,3 +21,20 @@ run "create_script" {
     error_message = "Script ID should be test-script"
   }
 }
+
+run "update_script" {
+  module {
+    source = "./modules/opensearch_script"
+  }
+
+  variables {
+    script_id     = run.create_script.script_id
+    script_source = "ctx._source.counter -= params.decrement"
+    lang          = "painless"
+  }
+
+  assert {
+    condition     = opensearch_script.this.script_id == run.create_script.script_id
+    error_message = "Script ID should match the previous run"
+  }
+}

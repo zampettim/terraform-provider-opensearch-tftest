@@ -28,3 +28,27 @@ run "create_channel" {
     error_message = "Channel configuration ID should not be empty"
   }
 }
+
+run "update_channel" {
+  module {
+    source = "./modules/opensearch_channel_configuration"
+  }
+
+  variables {
+    body = jsonencode({
+      config = {
+        name        = "Updated Test Channel"
+        config_type = "slack"
+        is_enabled  = true
+        slack = {
+          url = "https://hooks.slack.com/services/updated"
+        }
+      }
+    })
+  }
+
+  assert {
+    condition     = opensearch_channel_configuration.this.id != ""
+    error_message = "Channel configuration ID should not be empty after update"
+  }
+}

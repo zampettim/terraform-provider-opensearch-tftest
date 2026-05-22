@@ -5,6 +5,8 @@ provider "opensearch" {
   insecure = true
 }
 
+# Plan-only test: Anomaly detection requires indexed documents in the target
+# index before a detector can be created, which exceeds Terraform's scope.
 run "validate_detector_config" {
   command = plan
 

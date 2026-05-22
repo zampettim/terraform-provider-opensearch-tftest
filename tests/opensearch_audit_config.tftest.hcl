@@ -19,3 +19,18 @@ run "enable_audit" {
     error_message = "Audit config should be enabled"
   }
 }
+
+run "disable_audit" {
+  module {
+    source = "./modules/opensearch_audit_config"
+  }
+
+  variables {
+    enabled = false
+  }
+
+  assert {
+    condition     = opensearch_audit_config.this.enabled == false
+    error_message = "Audit config should be disabled"
+  }
+}

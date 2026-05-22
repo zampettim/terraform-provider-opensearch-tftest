@@ -129,11 +129,9 @@ EOF
   echo "OpenSearch is ready!"
   echo ""
 
-  # Initialize Terraform if needed
-  if [ ! -d ".terraform" ]; then
-    echo "Initializing Terraform..."
-    terraform init
-  fi
+  # Initialize Terraform (re-init picks up new modules safely)
+  echo "Initializing Terraform..."
+  terraform init -upgrade
 
   # Run tests
   echo ""

@@ -44,3 +44,20 @@ run "create_mapping" {
     error_message = "Role name should be test-role"
   }
 }
+
+run "update_mapping" {
+  module {
+    source = "./modules/opensearch_roles_mapping"
+  }
+
+  variables {
+    role_name     = run.setup_role.role_name
+    users         = ["test-user", "additional-user"]
+    backend_roles = ["admin-group", "power-user-group"]
+  }
+
+  assert {
+    condition     = opensearch_roles_mapping.this.role_name == "test-role"
+    error_message = "Role name should remain test-role"
+  }
+}

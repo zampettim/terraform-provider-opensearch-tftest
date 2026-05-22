@@ -31,3 +31,30 @@ run "create_monitor" {
     error_message = "Monitor ID should not be empty"
   }
 }
+
+run "update_monitor" {
+  module {
+    source = "./modules/opensearch_monitor"
+  }
+
+  variables {
+    body = jsonencode({
+      type    = "monitor"
+      name    = "Updated Monitor"
+      enabled = true
+      schedule = {
+        period = {
+          interval = 5
+          unit     = "MINUTES"
+        }
+      }
+      inputs   = []
+      triggers = []
+    })
+  }
+
+  assert {
+    condition     = opensearch_monitor.this.id != ""
+    error_message = "Monitor ID should not be empty after update"
+  }
+}

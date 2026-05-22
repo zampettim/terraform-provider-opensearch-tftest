@@ -29,3 +29,28 @@ run "create_object" {
     error_message = "Dashboard object ID should not be empty"
   }
 }
+
+run "update_object" {
+  module {
+    source = "./modules/opensearch_dashboard_object"
+  }
+
+  variables {
+    body = jsonencode([
+      {
+        _id = "dashboard:test"
+        _source = {
+          type = "dashboard"
+          dashboard = {
+            title = "Updated Dashboard"
+          }
+        }
+      }
+    ])
+  }
+
+  assert {
+    condition     = opensearch_dashboard_object.this.id != ""
+    error_message = "Dashboard object ID should not be empty after update"
+  }
+}
