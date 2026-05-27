@@ -3,5 +3,6 @@ local-terraformrc
 
 # Terraform
 .terraform
+.terraform.lock.hcl
 *.auto.tfvars
 
