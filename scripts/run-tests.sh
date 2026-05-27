@@ -21,11 +21,20 @@ while [[ $# -gt 0 ]]; do
         exit 1
       fi
       ;;
+    --local-provider)
+      LOCAL_PROVIDER_CONFIG="$(pwd)/local-terraformrc"
+      if [ ! -f "$LOCAL_PROVIDER_CONFIG" ]; then
+        echo "Error: --local-provider requires local-terraformrc to exist in project root"
+        exit 1
+      fi
+      shift
+      ;;
     --help|-h)
       echo "Usage: $0 [options] [terraform-test-args]"
       echo ""
       echo "Options:"
       echo "  --version <2|3|all>   Target OpenSearch version(s) (default: all)"
+      echo "  --local-provider      Use local provider build from local-terraformrc"
       echo "  -h, --help            Show this help message"
       echo ""
       echo "Examples:"
@@ -33,6 +42,7 @@ while [[ $# -gt 0 ]]; do
       echo "  $0 --version 2                  # Test against OpenSearch 2.x only"
       echo "  $0 --version 3 -verbose         # Test 3.x with verbose output"
       echo "  $0 --version 2 -filter=tests/index.tftest.hcl"
+      echo "  $0 --local-provider             # Use local provider build"
       exit 0
       ;;
     *)
@@ -136,6 +146,12 @@ EOF
   echo "Pre-populating integration test data..."
   bash scripts/setup-integration-data.sh
   echo ""
+
+  # Configure local provider if requested
+  if [ -n "$LOCAL_PROVIDER_CONFIG" ]; then
+    export TF_CLI_CONFIG_FILE="$LOCAL_PROVIDER_CONFIG"
+    echo "Using local provider build via ${TF_CLI_CONFIG_FILE}"
+  fi
 
   # Initialize Terraform (re-init picks up new modules safely)
   echo "Initializing Terraform..."

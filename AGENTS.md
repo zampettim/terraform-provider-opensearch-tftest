@@ -194,7 +194,38 @@ EOF
 ## Local Development
 
 ### Using Local Provider Build
-Create `~/.terraformrc`:
+
+To test against a locally-built provider binary without affecting other projects, use the per-project `--local-provider` flag with `scripts/run-tests.sh`.
+
+**1. Create `local-terraformrc` in the project root:**
+
+```hcl
+provider_installation {
+  dev_overrides {
+    "opensearch-project/opensearch" = "/path/to/your/terraform-provider-opensearch"
+  }
+  direct {}
+}
+```
+
+The value in `dev_overrides` is a **directory path**, not a full binary path. Terraform will search that directory for the compiled provider binary. Set this to the parent directory of the provider binary (e.g., the repository root after running `go build`).
+
+**2. Run the test suite:**
+
+```bash
+# Use local provider for this run only
+./scripts/run-tests.sh --local-provider
+
+# Combine with other flags
+./scripts/run-tests.sh --local-provider --version 2 -filter=tests/opensearch_monitor.tftest.hcl
+```
+
+This sets `TF_CLI_CONFIG_FILE` for the duration of the test run and automatically falls back to the registry provider on subsequent runs without the flag. The `local-terraformrc` file is already in `.gitignore` so it will not be committed.
+
+### Using Global Local Provider Build
+
+Alternatively, create `~/.terraformrc` for all projects:
+
 ```hcl
 provider_installation {
   dev_overrides {

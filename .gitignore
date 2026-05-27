@@ -1,3 +1,6 @@
+# Local provider configuration
+local-terraformrc
+
 # Terraform
 .terraform
 *.auto.tfvars

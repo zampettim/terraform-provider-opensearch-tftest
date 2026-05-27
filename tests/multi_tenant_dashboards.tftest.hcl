@@ -20,6 +20,9 @@ provider "opensearch" {
 # 1. Tenant A
 # ---------------------------------------------------------------------------
 run "create_tenant_a" {
+
+  state_key = "tenant-a"
+
   module {
     source = "./modules/opensearch_dashboard_tenant"
   }
@@ -39,6 +42,9 @@ run "create_tenant_a" {
 # 2. Tenant B
 # ---------------------------------------------------------------------------
 run "create_tenant_b" {
+
+  state_key = "tenant-b"
+
   module {
     source = "./modules/opensearch_dashboard_tenant"
   }
@@ -95,6 +101,9 @@ run "create_metrics_template" {
 # 4. Data stream for Customer A
 # ---------------------------------------------------------------------------
 run "create_data_stream_a" {
+
+  state_key = "tenant-a"
+
   module {
     source = "./modules/opensearch_data_stream"
   }
@@ -113,6 +122,9 @@ run "create_data_stream_a" {
 # 5. Data stream for Customer B
 # ---------------------------------------------------------------------------
 run "create_data_stream_b" {
+
+  state_key = "tenant-b"
+
   module {
     source = "./modules/opensearch_data_stream"
   }
@@ -157,6 +169,9 @@ run "create_index_pattern" {
 # 7. Tenant-specific role A
 # ---------------------------------------------------------------------------
 run "create_role_a" {
+
+  state_key = "tenant-a"
+
   module {
     source = "./modules/opensearch_role"
   }
@@ -192,6 +207,9 @@ run "create_role_a" {
 # 8. Tenant-specific role B
 # ---------------------------------------------------------------------------
 run "create_role_b" {
+
+  state_key = "tenant-b"
+
   module {
     source = "./modules/opensearch_role"
   }
@@ -227,6 +245,9 @@ run "create_role_b" {
 # 9. User for tenant A
 # ---------------------------------------------------------------------------
 run "create_user_a" {
+
+  state_key = "tenant-a"
+
   module {
     source = "./modules/opensearch_user"
   }
@@ -250,6 +271,8 @@ run "create_user_a" {
 # 10. User for tenant B
 # ---------------------------------------------------------------------------
 run "create_user_b" {
+  state_key = "tenant-b"
+
   module {
     source = "./modules/opensearch_user"
   }
