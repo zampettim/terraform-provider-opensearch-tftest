@@ -9,6 +9,7 @@ provider "opensearch" {
 # index before a detector can be created, which exceeds Terraform's scope.
 run "validate_detector_config" {
   command = plan
+  state_key = "validate_detector_config"
 
   module {
     source = "./modules/opensearch_anomaly_detection"
@@ -34,6 +35,7 @@ run "validate_detector_config" {
 
 run "validate_detector_full_config" {
   command = plan
+  state_key = "validate_detector_full_config"
 
   module {
     source = "./modules/opensearch_anomaly_detection"
@@ -43,7 +45,7 @@ run "validate_detector_full_config" {
     name = "test-detector-full"
     body = jsonencode({
       name        = "Full Test Detector"
-      description = "Full anomaly detector"
+      description = "Full anomaly detector with all fields"
       time_field  = "@timestamp"
       indices     = ["logs-test"]
       detection_interval = {
@@ -66,6 +68,18 @@ run "validate_detector_full_config" {
           aggregation_query = {
             value_count = {
               value = {
+                field = "value"
+              }
+            }
+          }
+        },
+        {
+          feature_name = "avg_value"
+          feature_enabled = true
+          importance = 2
+          aggregation_query = {
+            avg_value = {
+              avg = {
                 field = "value"
               }
             }

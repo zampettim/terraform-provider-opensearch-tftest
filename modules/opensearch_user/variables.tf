@@ -20,3 +20,9 @@ variable "attributes" {
   type        = map(string)
   default     = {}
 }
+
+variable "backend_roles" {
+  description = "Backend roles"
+  type        = list(string)
+  default     = []
+}

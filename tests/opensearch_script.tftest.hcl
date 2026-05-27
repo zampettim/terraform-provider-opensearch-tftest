@@ -6,6 +6,9 @@ provider "opensearch" {
 }
 
 run "create_script" {
+
+  state_key = "test-script"
+
   module {
     source = "./modules/opensearch_script"
   }
@@ -23,6 +26,8 @@ run "create_script" {
 }
 
 run "update_script" {
+  state_key = "test-script"
+
   module {
     source = "./modules/opensearch_script"
   }
@@ -40,6 +45,9 @@ run "update_script" {
 }
 
 run "create_full_script" {
+
+  state_key = "test-script-full"
+  
   module {
     source = "./modules/opensearch_script"
   }

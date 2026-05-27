@@ -6,6 +6,9 @@ provider "opensearch" {
 }
 
 run "create_role" {
+
+  state_key = "test-role" 
+
   module {
     source = "./modules/opensearch_role"
   }
@@ -29,6 +32,9 @@ run "create_role" {
 }
 
 run "update_role" {
+
+  state_key = "test-role" 
+
   module {
     source = "./modules/opensearch_role"
   }
@@ -52,6 +58,9 @@ run "update_role" {
 }
 
 run "create_full_role" {
+
+  state_key = "test-full-role"
+  
   module {
     source = "./modules/opensearch_role"
   }

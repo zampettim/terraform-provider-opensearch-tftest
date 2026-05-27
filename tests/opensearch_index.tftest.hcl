@@ -6,6 +6,9 @@ provider "opensearch" {
 }
 
 run "create_index_minimal" {
+
+  state_key = "test-index-minimal"
+
   module {
     source = "./modules/opensearch_index"
   }
@@ -21,6 +24,9 @@ run "create_index_minimal" {
 }
 
 run "create_index_full_config" {
+
+  state_key = "test-index-full"
+
   module {
     source = "./modules/opensearch_index"
   }
@@ -48,6 +54,9 @@ run "create_index_full_config" {
 }
 
 run "update_index_settings" {
+  
+  state_key = "test-index-update"
+
   module {
     source = "./modules/opensearch_index"
   }
@@ -75,6 +84,9 @@ run "update_index_settings" {
 }
 
 run "update_increase_replicas" {
+
+  state_key = "test-index-update"
+
   module {
     source = "./modules/opensearch_index"
   }
